@@ -9,7 +9,12 @@ import streamlit as st
 from src import retriever
 from src.embedder import get_embedder
 from src.llm import get_llm
-from src.loader import load_and_chunk_document, load_and_chunk_documents
+from src.loader import (
+    SUPPORTED_EXTENSIONS,
+    SUPPORTED_FORMATS_TEXT,
+    load_and_chunk_document,
+    load_and_chunk_documents,
+)
 from src.logger import get_logger
 from src.rag_chain import create_rag_chain
 from src.vectorstore import create_vectorstore, get_uploaded_vectorstore,add_to_vectorstore
@@ -313,7 +318,7 @@ with st.sidebar:
 
     with st.expander("Hướng dẫn sử dụng"):
         st.write(
-            "1. Tải lên tài liệu PDF hoặc DOCX.\n2. Đặt câu hỏi trong khung chat.\n3. Nhận câu trả lời kèm trích dẫn chính xác.")
+            "1. Tải lên tài liệu PDF, DOCX hoặc ảnh (bản scan được đọc bằng OCR).\n2. Đặt câu hỏi trong khung chat.\n3. Nhận câu trả lời kèm trích dẫn chính xác.")
 
     with st.expander("Cấu hình mô hình"):
         st.info("LLM: Qwen2.5:7b\n\nEmbedding: Multilingual MPNet")
@@ -616,7 +621,7 @@ with st.sidebar:
 # --- MAIN AREA ---
 st.title("📄 Hỏi đáp thông minh với tài liệu")
 st.markdown(
-    "**SmartDoc AI** - Upload PDF hoặc DOCX → hỏi bất kỳ câu gì liên quan đến nội dung tài liệu. Hệ thống chạy cục bộ, bảo mật cao.")
+    "**SmartDoc AI** - Upload PDF, DOCX hoặc ảnh scan → hỏi bất kỳ câu gì liên quan đến nội dung tài liệu. Hệ thống chạy cục bộ, bảo mật cao.")
 upload_notification = st.empty()
 MAX_FILE_SIZE_MB = 50
 MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024
@@ -707,7 +712,7 @@ if st.session_state.current_file:
 
 else:
     st.info(
-        "Vui lòng tải file PDF hoặc DOCX lên "
+        "Vui lòng tải file PDF, DOCX hoặc ảnh lên "
         "ở ô bên trái để bắt đầu hỏi đáp."
     )
     chat_notification = st.empty()
@@ -758,10 +763,10 @@ with col1:
             file_size_mb = file.size / (1024 * 1024)
 
             # Kiểm tra định dạng file
-            if extension not in [".pdf", ".docx"]:
+            if extension not in SUPPORTED_EXTENSIONS:
                 upload_notification.warning(
                     f"{filename}: Định dạng không được phép. "
-                    "Chỉ chấp nhận PDF (.pdf) hoặc DOCX (.docx).",
+                    f"Chỉ chấp nhận {SUPPORTED_FORMATS_TEXT}.",
                     icon="⚠️"
                 )
                 logger.warning(f"File sai định dạng: {filename}")

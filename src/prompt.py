@@ -37,16 +37,14 @@ Trả lời:
 """)
 
 CONDENSE_PROMPT = PromptTemplate.from_template("""
-Dựa vào lịch sử hội thoại, hãy viết lại câu hỏi hiện tại
-thành câu hỏi độc lập, có đầy đủ ngữ cảnh.
+Nhiệm vụ: Nếu câu hỏi hiện tại có đại từ hoặc tham chiếu mơ hồ tới lịch sử hội thoại, hãy thay thế phần tham chiếu đó để thành câu hỏi độc lập.
 
-Quy tắc:
-- Giữ nguyên ý định câu hỏi.
-- Làm rõ các đại từ như "nó", "đó", "hệ thống này".
-- Nếu câu hỏi đã rõ ràng thì giữ nguyên.
-- Không tự suy diễn thông tin.
-- Không trả lời câu hỏi.
-- Chỉ trả về câu hỏi đã viết lại.
+Quy tắc bắt buộc:
+- Giữ nguyên tuyệt đối từ khóa, chủ đề và ý định gốc của câu hỏi hiện tại (không đổi từ ngữ như "lời khuyên" thành "kịch bản", không bỏ chữ phủ định như "chống"/"không").
+- Nếu câu hỏi hiện tại đã rõ nghĩa hoặc là chủ đề/từ khóa mới không phụ thuộc lịch sử, hãy trả về NGUYÊN VĂN câu hỏi hiện tại, không viết lại.
+- Chỉ làm rõ các đại từ/tham chiếu như "nó", "đó", "cái này", "phần trên", "hệ thống này".
+- Không tự suy diễn, không thêm thông tin từ lịch sử nếu câu hỏi không nhắc tới.
+- Không trả lời câu hỏi. Chỉ xuất ra một dòng là câu hỏi kết quả.
 
 Lịch sử hội thoại:
 {history}

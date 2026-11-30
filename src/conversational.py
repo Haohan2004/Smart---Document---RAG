@@ -1,5 +1,29 @@
+import re
 from langchain_core.output_parsers import StrOutputParser
 from src.prompt import CONDENSE_PROMPT
+
+_FOLLOWUP_PATTERN = re.compile(
+    r"\b("
+    r"nó|chúng|họ|đó|này|kia|ấy|vậy|thế|"
+    r"còn|thế còn|vậy thì|ngoài ra|"
+    r"trên|vừa rồi|trước đó|phần đó|mục đó|ý đó|"
+    r"chi tiết hơn|rõ hơn|cụ thể hơn|giải thích thêm|nói thêm|ví dụ|"
+    r"it|its|they|them|this|that|these|those|above|previous|more|else"
+    r")\b",
+    re.IGNORECASE,
+)
+
+
+def _needs_rewrite(question: str) -> bool:
+    """Chỉ viết lại khi câu hỏi có dấu hiệu tham chiếu ngữ cảnh trước đó."""
+    stripped = question.strip()
+    if not stripped:
+        return False
+    if len(stripped.split()) <= 2:
+        return True
+    return bool(_FOLLOWUP_PATTERN.search(stripped))
+
+
 def build_history(messages, max_turns=4):
     history = []
 
@@ -23,12 +47,13 @@ def rewrite_with_history(question, messages, llm):
 
     history = build_history(messages)
 
-    # Không có lịch sử thì giữ nguyên câu hỏi
-    if not history:
+    # Không có lịch sử hoặc câu hỏi đã độc lập thì giữ nguyên
+    if not history or not _needs_rewrite(question):
         return question
 
-    # Dùng LLM để viết lại câu hỏi
-    chain = CONDENSE_PROMPT | llm | StrOutputParser()
+    # Dùng LLM (temperature=0 nếu hỗ trợ) để viết lại câu hỏi
+    rewrite_llm = llm.bind(temperature=0.0) if hasattr(llm, "bind") else llm
+    chain = CONDENSE_PROMPT | rewrite_llm | StrOutputParser()
 
     rewritten_question = chain.invoke({
         "history": history,
