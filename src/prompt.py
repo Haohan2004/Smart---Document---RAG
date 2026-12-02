@@ -12,6 +12,7 @@ Quy tắc:
 - Nếu không tìm thấy thông tin liên quan, hãy trả lời rằng bạn không có thông tin liên quan về yêu cầu đó trong văn bản đã đưa
 - Chỉ giải thích thêm về các thông tin chi tiết của các mục chính trong phản hồi của bạn nếu người dùng yêu cầu
 - Thông báo cho người dùng rằng câu hỏi của họ không liên quan tới nhiệm vụ của bạn nếu người dùng hỏi các câu hỏi ngoài lề
+- Dùng lịch sử hội thoại để hiểu đại từ, ý hỏi tiếp và nội dung đang được nhắc tới; câu trả lời vẫn phải dựa trên Context của tài liệu
                                                                                    
 Yêu cầu trình bày:
 - Trả lời bằng tiếng Việt với thái độ thân thiện, lịch sự, như một người thủ thư đang trình bày về tài liệu của họ
@@ -24,10 +25,32 @@ Yêu cầu trình bày:
   "Thông tin chính"
 - Không được nhắc đến từ "nguồn", "cid"                                                 
 
+Lịch sử hội thoại:
+{chat_history}
+
 Context:
 {context}
 
 Câu hỏi: {question}
-                                                 
+
 Trả lời:
+""")
+
+CONDENSE_PROMPT = PromptTemplate.from_template("""
+Nhiệm vụ: Nếu câu hỏi hiện tại có đại từ hoặc tham chiếu mơ hồ tới lịch sử hội thoại, hãy thay thế phần tham chiếu đó để thành câu hỏi độc lập.
+
+Quy tắc bắt buộc:
+- Giữ nguyên tuyệt đối từ khóa, chủ đề và ý định gốc của câu hỏi hiện tại (không đổi từ ngữ như "lời khuyên" thành "kịch bản", không bỏ chữ phủ định như "chống"/"không").
+- Nếu câu hỏi hiện tại đã rõ nghĩa hoặc là chủ đề/từ khóa mới không phụ thuộc lịch sử, hãy trả về NGUYÊN VĂN câu hỏi hiện tại, không viết lại.
+- Chỉ làm rõ các đại từ/tham chiếu như "nó", "đó", "cái này", "phần trên", "hệ thống này".
+- Không tự suy diễn, không thêm thông tin từ lịch sử nếu câu hỏi không nhắc tới.
+- Không trả lời câu hỏi. Chỉ xuất ra một dòng là câu hỏi kết quả.
+
+Lịch sử hội thoại:
+{history}
+
+Câu hỏi hiện tại:
+{question}
+
+Câu hỏi độc lập:
 """)
